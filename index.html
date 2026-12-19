@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EstateSetu — Real Estate Cloud CRM</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- SheetJS for Excel (.xlsx) Export -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <style>
+    :root {
+      --bg-app: #070b14;
+      --bg-card: rgba(15, 23, 42, 0.58);
+      --bg-glass: rgba(15, 23, 42, 0.62);
+      --bg-input: rgba(2, 6, 23, 0.55);
+      --border-subtle: rgba(255, 255, 255, 0.14);
+      --border-strong: rgba(255, 255, 255, 0.22);
+      --text-primary: #f8fafc;
+      --text-muted: #94a3b8;
+      --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      --glass-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    html.theme-amoled {
+      --bg-app: #000000;
+      --bg-card: rgba(12, 12, 16, 0.72);
+      --bg-glass: rgba(8, 8, 12, 0.76);
+      --bg-input: rgba(0, 0, 0, 0.7);
+      --border-subtle: rgba(255, 255, 255, 0.12);
+    }
+
+    html.theme-light {
+      --bg-app: #eef2f9;
+      --bg-card: rgba(255, 255, 255, 0.68);
+      --bg-glass: rgba(255, 255, 255, 0.74);
+      --bg-input: rgba(255, 255, 255, 0.85);
+      --border-subtle: rgba(15, 23, 42, 0.12);
+      --border-strong: rgba(15, 23, 42, 0.2);
+      --text-primary: #0f172a;
+      --text-muted: #475569;
+      --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      --glass-shadow: 0 16px 40px rgba(15, 23, 42, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-app);
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(79, 70, 229, 0.22), transparent 36%),
+        radial-gradient(circle at 88% 85%, rgba(16, 185, 129, 0.18), transparent 38%),
+        radial-gradient(circle at 50% 50%, rgba(14, 165, 233, 0.08), transparent 55%);
+      color: var(--text-primary);
+      overflow-x: hidden;
+    }
+
+    html.theme-light body {
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(99, 102, 241, 0.16), transparent 40%),
+        radial-gradient(circle at 88% 85%, rgba(16, 185, 129, 0.14), transparent 40%);
+    }
+
+    /* Core fallback visibility rule so .hidden always overrides flex */
+    .hidden {
+      display: none !important;
+    }
+
+    /* Liquid Glass Surfaces */
+    .glass-surface {
+      background: var(--bg-glass);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border-color: var(--border-subtle);
+      box-shadow: var(--glass-highlight);
+    }
+
+    .app-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(20px) saturate(155%);
+      -webkit-backdrop-filter: blur(20px) saturate(155%);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--glass-highlight), var(--glass-shadow);
+    }
+
+    .glass-input {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .glass-input:focus {
+      outline: none;
+      border-color: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+    }
+
+    /* Floating iOS Liquid Glass Mobile Pill Navigation */
+    #mobile-nav-bar {
+      position: fixed;
+      bottom: 1.25rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      display: flex;
+    }
+
+    .ios-nav-pill {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(15, 23, 42, 0.62) 100%);
+      backdrop-filter: blur(28px) saturate(185%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.35),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+        0 20px 45px rgba(0, 0, 0, 0.55);
+    }
+
+    html.theme-light .ios-nav-pill {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(241, 245, 249, 0.72) 100%);
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        0 18px 36px rgba(15, 23, 42, 0.16);
+    }
+
+    .ios-nav-btn.active {
+      background: rgba(255, 255, 255, 0.18);
+      color: #10b981 !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    html.theme-light .ios-nav-btn.active {
+      background: rgba(16, 185, 129, 0.14);
+    }
+
+    /* Auth Screen Fallback & Constructing Building Animation */
+    #auth-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(79, 70, 229, 0.28), transparent 42%),
+        radial-gradient(circle at 80% 80%, rgba(16, 185, 129, 0.22), transparent 42%),
+        #050811;
+      overflow-y: auto;
+    }
+
+    #auth-screen.hidden {
+      display: none !important;
+    }
+
+    .auth-glass-card {
+      width: 100%;
+      max-width: 420px;
+      border-radius: 1.75rem;
+      padding: 1.75rem;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.11) 0%, rgba(15, 23, 42, 0.72) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(26px) saturate(165%);
+      -webkit-backdrop-filter: blur(26px) saturate(165%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.32),
+        0 28px 65px rgba(0, 0, 0, 0.58);
+      color: #f8fafc;
+    }
+
+    /* Constructing Building Keyframes */
+    @keyframes riseTower {
+      0% { transform: scaleY(0.18); opacity: 0.45; }
+      50% { transform: scaleY(1); opacity: 0.9; }
+      100% { transform: scaleY(0.18); opacity: 0.45; }
+    }
+
+    @keyframes glowWindow {
+      0%, 100% { opacity: 0.18; }
+      50% { opacity: 0.85; }
+    }
+
+    .tower-rise {
+      transform-origin: bottom center;
+      animation: riseTower 9s ease-in-out infinite;
+    }
+
+    .tower-delay-1 { animation-delay: 0s; animation-duration: 9s; }
+    .tower-delay-2 { animation-delay: 1.5s; animation-duration: 11s; }
+    .tower-delay-3 { animation-delay: 3s; animation-duration: 10s; }
+    .tower-delay-4 { animation-delay: 0.8s; animation-duration: 12s; }
+    .tower-delay-5 { animation-delay: 2.2s; animation-duration: 9.5s; }
+
+    .win-glow {
+      animation: glowWindow 3.4s ease-in-out infinite;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes fadeScale {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-fade-scale { animation: fadeScale 0.22s ease-out forwards; }
+  </style>
+</head>
+<body>
+
+  <!-- ================= TOAST NOTIFICATION ================= -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[150] flex flex-col gap-2 w-[92%] max-w-sm pointer-events-none"></div>
+
+  <!-- ================= AUTH SCREEN (Constructing Buildings Only) ================= -->
+  <div id="auth-screen">
+    <!-- Clean Constructing Building Animation Backdrop -->
+    <div class="pointer-events-none fixed inset-0 overflow-hidden z-0 opacity-45">
+      <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" class="w-full h-full">
+        <defs>
+          <linearGradient id="glassTowerGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#34d399" stop-opacity="0.38" />
+            <stop offset="60%" stop-color="#6366f1" stop-opacity="0.22" />
+            <stop offset="100%" stop-color="#0f172a" stop-opacity="0.05" />
+          </linearGradient>
+          <linearGradient id="glassTowerGrad2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#818cf8" stop-opacity="0.4" />
+            <stop offset="100%" stop-color="#0f172a" stop-opacity="0.05" />
+          </linearGradient>
+        </defs>
+
+        <!-- Tower 1 (Far Left) -->
+        <g class="tower-rise tower-delay-1">
+          <rect x="70" y="340" width="130" height="560" rx="8" fill="url(#glassTowerGrad)" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" />
+          <rect x="92" y="375" width="22" height="16" rx="2" fill="#a7f3d0" class="win-glow" />
+          <rect x="124" y="375" width="22" height="16" rx="2" fill="#a7f3d0" />
+          <rect x="156" y="375" width="22" height="16" rx="2" fill="#a7f3d0" class="win-glow" />
+          <rect x="92" y="410" width="22" height="16" rx="2" fill="#c7d2fe" />
+          <rect x="124" y="410" width="22" height="16" rx="2" fill="#a7f3d0" class="win-glow" />
+          <rect x="156" y="410" width="22" height="16" rx="2" fill="#c7d2fe" />
+          <rect x="92" y="445" width="22" height="16" rx="2" fill="#a7f3d0" class="win-glow" />
+          <rect x="124" y="445" width="22" height="16" rx="2" fill="#c7d2fe" />
+          <rect x="156" y="445" width="22" height="16" rx="2" fill="#a7f3d0" />
+        </g>
+
+        <!-- Tower 2 (Left Mid) -->
+        <g class="tower-rise tower-delay-2">
+          <rect x="240" y="240" width="150" height="660" rx="10" fill="url(#glassTowerGrad2)" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" />
+          <line x1="270" y1="240" x2="270" y2="900" stroke="rgba(255,255,255,0.12)" stroke-dasharray="6 8" />
+          <line x1="315" y1="240" x2="315" y2="900" stroke="rgba(255,255,255,0.12)" stroke-dasharray="6 8" />
+          <line x1="360" y1="240" x2="360" y2="900" stroke="rgba(255,255,255,0.12)" stroke-dasharray="6 8" />
+          <rect x="260" y="280" width="26" height="14" rx="2" fill="#a7f3d0" class="win-glow" />
+          <rect x="302" y="280" width="26" height="14" rx="2" fill="#c7d2fe" class="win-glow" />
+          <rect x="344" y="280" width="26" height="14" rx="2" fill="#a7f3d0" />
+          <rect x="260" y="320" width="26" height="14" rx="2" fill="#c7d2fe" />
+          <rect x="302" y="320" width="26" height="14" rx="2" fill="#a7f3d0" class="win-glow" />
+          <rect x="344" y="320" width="26" height="14" rx="2" fill="#c7d2fe" />
+        </g>
+
+        <!-- Tower 3 (Center Tall) -->
+        <g class="tower-rise tower-delay-3">
+          <rect x="615" y="160" width="210" height="740" rx="12" fill="url(#glassTowerGrad)" stroke="rgba(255,255,255,0.18)" stroke-width="1.5" />
+          <rect x="650" y="205" width="32" height="18" rx="3" fill="#a7f3d0" class="win-glow" />
+          <rect x="704" y="205" width="32" height="18" rx="3" fill="#c7d2fe" />
+          <rect x="758" y="205" width="32" height="18" rx="3" fill="#a7f3d0" class="win-glow" />
+        </g>
+
+        <!-- Tower 4 (Right Mid) -->
+        <g class="tower-rise tower-delay-4">
+          <rect x="1030" y="260" width="160" height="640" rx="10" fill="url(#glassTowerGrad2)" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" />
+          <rect x="1055" y="295" width="26" height="16" rx="2" fill="#a7f3d0" class="win-glow" />
+          <rect x="1097" y="295" width="26" height="16" rx="2" fill="#c7d2fe" />
+          <rect x="1139" y="295" width="26" height="16" rx="2" fill="#a7f3d0" class="win-glow" />
+          <rect x="1055" y="335" width="26" height="16" rx="2" fill="#c7d2fe" />
+          <rect x="1097" y="335" width="26" height="16" rx="2" fill="#a7f3d0" class="win-glow" />
+          <rect x="1139" y="335" width="26" height="16" rx="2" fill="#c7d2fe" />
+        </g>
+
+        <!-- Tower 5 (Far Right) -->
+        <g class="tower-rise tower-delay-5">
+          <rect x="1230" y="360" width="140" height="540" rx="8" fill="url(#glassTowerGrad)" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" />
+          <rect x="1255" y="395" width="24" height="15" rx="2" fill="#c7d2fe" class="win-glow" />
+          <rect x="1290" y="395" width="24" height="15" rx="2" fill="#a7f3d0" />
+          <rect x="1325" y="395" width="24" height="15" rx="2" fill="#c7d2fe" class="win-glow" />
+        </g>
+
+        <!-- Ground Horizon Line -->
+        <line x1="0" y1="898" x2="1440" y2="898" stroke="rgba(52,211,153,0.45)" stroke-width="3" />
+      </svg>
+    </div>
+
+    <!-- Center Login / Register Card -->
+    <div class="relative z-10 w-full max-w-[420px] flex flex-col items-center gap-5">
+      <!-- Brand Header -->
+      <div class="text-center flex flex-col items-center gap-2">
+        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 via-sky-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+          <i data-lucide="building-2" class="w-7 h-7 text-white"></i>
+        </div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-2xl font-extrabold tracking-tight text-white">EstateSetu</h1>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-bold">
+            <i data-lucide="shield-check" class="w-3 h-3"></i> Trusted
+          </span>
+        </div>
+        <p class="text-xs text-slate-300">Real Estate Client Cloud CRM</p>
+      </div>
+
+      <!-- Glass Form Card -->
+      <div class="auth-glass-card space-y-4">
+        <!-- Tabs -->
+        <div class="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-slate-950/60 border border-white/10">
+          <button type="button" id="tab-signin" onclick="switchAuthTab('signin')" class="py-2 rounded-xl text-xs font-bold transition-all bg-gradient-to-r from-indigo-600 to-emerald-500 text-white shadow">Sign In</button>
+          <button type="button" id="tab-register" onclick="switchAuthTab('register')" class="py-2 rounded-xl text-xs font-bold transition-all text-slate-300 hover:text-white">Register</button>
+        </div>
+
+        <!-- Inline Error / Success Feedback -->
+        <div id="auth-feedback" class="hidden rounded-xl px-3 py-2 text-xs font-medium"></div>
+
+        <!-- Sign In Form -->
+        <form id="auth-form-login" onsubmit="handleLoginSubmit(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-200 mb-1">Email Address</label>
+            <div class="relative">
+              <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input name="email" type="email" required placeholder="ram@estatesetu.com" class="w-full pl-10 pr-3 py-2.5 rounded-xl bg-slate-950/65 border border-white/15 text-sm text-white placeholder-slate-400 outline-none focus:border-emerald-400" />
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-semibold text-slate-200">Password</label>
+              <button type="button" onclick="handleForgotPassword()" class="text-[11px] font-semibold text-emerald-400 hover:text-emerald-300">Forgot Password?</button>
+            </div>
+            <div class="relative">
+              <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input id="login-password" name="password" type="password" required placeholder="••••••••" class="w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-950/65 border border-white/15 text-sm text-white placeholder-slate-400 outline-none focus:border-emerald-400" />
+              <button type="button" onclick="togglePasswordVisibility('login-password', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white" aria-label="Toggle password">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+          <button type="submit" id="btn-login-submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-emerald-500 hover:opacity-95 text-white text-sm font-bold shadow-lg flex items-center justify-center gap-2 transition-all">
+            Sign In to Workspace <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="auth-form-register" onsubmit="handleRegisterSubmit(event)" class="hidden space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-200 mb-1">Full Name</label>
+            <input name="fullName" type="text" required placeholder="e.g., Ram" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/65 border border-white/15 text-sm text-white placeholder-slate-400 outline-none focus:border-emerald-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-200 mb-1">Email Address</label>
+            <input name="email" type="email" required placeholder="ram@estatesetu.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/65 border border-white/15 text-sm text-white placeholder-slate-400 outline-none focus:border-emerald-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-200 mb-1">Password</label>
+            <div class="relative">
+              <input id="reg-password" name="password" type="password" required minlength="6" placeholder="Min 6 characters" class="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-slate-950/65 border border-white/15 text-sm text-white placeholder-slate-400 outline-none focus:border-emerald-400" />
+        <!-- Property Media Section (Photos & Videos — available for all clients) -->
+        <div id="landlord-media-section" class="p-3.5 rounded-2xl border border-dashed border-emerald-500/40 bg-emerald-500/5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
+              <i data-lucide="images" class="w-4 h-4"></i>
+              Property Photos & Videos
+            </p>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/10" style="color: var(--text-muted);">Synced • No Excel Export</span>
+          </div>
+          <label class="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-xs font-bold text-emerald-300 cursor-pointer transition-all">
+            <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+            Add Multiple Photos / Videos
+            <input type="file" accept="image/*,video/*" multiple onchange="handleNewClientMedia(event)" class="hidden" />
+          </label>
+          <div id="pending-media-previews" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+        </div>
+
+        <button type="submit" id="client-modal-submit-btn" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-emerald-500 hover:opacity-95 text-white text-sm font-bold shadow-lg transition-all">
+          Save Client
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= CLIENT DETAILS & MEDIA GALLERY MODAL ================= -->
+  <div id="client-detail-modal" onclick="closeClientDetailModal()" class="hidden fixed inset-0 z-[112] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div onclick="event.stopPropagation()" class="app-card animate-fade-scale w-full max-w-lg rounded-3xl overflow-hidden my-auto">
+      <div class="flex items-center justify-between px-5 py-4 border-b" style="border-color: var(--border-subtle);">
+        <div class="min-w-0">
+          <h3 id="detail-client-name" class="text-base font-extrabold truncate">Client Details</h3>
+          <p id="detail-client-subtitle" class="text-xs truncate" style="color: var(--text-muted);"></p>
+        </div>
+        <button type="button" onclick="closeClientDetailModal()" class="p-1.5 rounded-xl hover:bg-white/10">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="detail-client-body" class="p-5 space-y-4 max-h-[78vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- ================= MAIN APP SHELL ================= -->
+  <div id="app-shell" class="hidden min-h-screen flex">
+    <!-- Desktop Sidebar -->
+    <aside class="hidden md:flex w-64 shrink-0 flex-col justify-between p-4 border-r glass-surface sticky top-0 h-screen">
+      <div class="space-y-6">
+        <div class="flex items-center gap-3 px-2">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center shadow-lg">
+            <i data-lucide="building-2" class="w-5 h-5 text-white"></i>
+          </div>
+          <div>
+            <h2 class="text-base font-extrabold tracking-tight leading-none">EstateSetu</h2>
+            <span id="cloud-status-label" class="text-[10px] font-semibold text-emerald-400">Preview Mode</span>
+          </div>
+        </div>
+
+        <nav class="space-y-1.5">
+          <button onclick="switchTab('dashboard')" data-tab="dashboard" class="desktop-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all bg-emerald-500/15 text-emerald-400">
+            <i data-lucide="home" class="w-4 h-4"></i>
+            <span data-i18n="nav_dashboard">Dashboard</span>
+          </button>
+          <button onclick="switchTab('clients')" data-tab="clients" class="desktop-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all hover:bg-white/10">
+            <i data-lucide="users" class="w-4 h-4"></i>
+            <span data-i18n="nav_clients">Clients</span>
+          </button>
+          <button onclick="openAddClientModal()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all hover:bg-white/10 text-emerald-400">
+            <i data-lucide="user-plus" class="w-4 h-4"></i>
+            <span data-i18n="nav_add_client">Add Client</span>
+          </button>
+          <button onclick="switchTab('visits')" data-tab="visits" class="desktop-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all hover:bg-white/10">
+            <i data-lucide="calendar-clock" class="w-4 h-4"></i>
+            <span data-i18n="nav_visits">Follow-ups</span>
+          </button>
+          <button onclick="openSettingsModal()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all hover:bg-white/10">
+            <i data-lucide="settings" class="w-4 h-4"></i>
+            <span data-i18n="nav_settings">Settings</span>
+          </button>
+        </nav>
+      </div>
+      <div class="px-2 py-2 rounded-2xl border text-[11px] leading-relaxed" style="border-color: var(--border-subtle); color: var(--text-muted);">
+        Tap the <b class="text-emerald-400">Profile circle</b> at the top-left to add staff, switch accounts, or sign out.
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 flex flex-col min-w-0 pb-28 md:pb-8">
+      <!-- Top Header (Clean: Profile Circle on Top-Left, No Extra Buttons on Top-Right) -->
+      <header class="sticky top-0 z-30 glass-surface border-b px-4 sm:px-6 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <button onclick="openProfileModal()" aria-label="Profile & Staff" class="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-emerald-500 text-white text-xs font-extrabold flex items-center justify-center shadow-md ring-2 ring-white/25 hover:scale-105 transition-transform">
+            <span id="header-avatar">RM</span>
+          </button>
+          <div>
+            <h1 id="page-title" class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">Dashboard</h1>
+            <p class="text-[11px]" style="color: var(--text-muted);">EstateSetu Cloud CRM</p>
+          </div>
+        </div>
+      </header>
+
+      <!-- Views Container -->
+      <main class="flex-1 p-4 sm:p-6 max-w-6xl w-full mx-auto space-y-5">
+        <!-- DASHBOARD VIEW -->
+        <section id="view-dashboard" class="space-y-5">
+          <!-- KPI Grid -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="app-card rounded-2xl p-4 space-y-1">
+              <p class="text-[11px] font-semibold uppercase tracking-wider" style="color: var(--text-muted);" data-i18n="kpi_total">Total Clients</p>
+              <h3 id="kpi-total" class="text-2xl font-extrabold">0</h3>
+            </div>
+            <div class="app-card rounded-2xl p-4 space-y-1">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400" data-i18n="kpi_hot">Hot Leads</p>
+              <h3 id="kpi-hot" class="text-2xl font-extrabold text-emerald-400">0</h3>
+            </div>
+            <div class="app-card rounded-2xl p-4 space-y-1">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-sky-400" data-i18n="kpi_visits">Follow-ups</p>
+              <h3 id="kpi-visits" class="text-2xl font-extrabold text-sky-400">0</h3>
+            </div>
+            <div class="app-card rounded-2xl p-4 space-y-1">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-indigo-400" data-i18n="kpi_value">Pipeline Value</p>
+              <h3 id="kpi-value" class="text-xl sm:text-2xl font-extrabold text-indigo-400">₹0</h3>
+            </div>
+          </div>
+
+          <!-- Recent Clients Preview -->
+          <div class="app-card rounded-3xl p-4 sm:p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold" data-i18n="recent_clients">Recent Clients</h3>
+              <button onclick="switchTab('clients')" class="text-xs font-bold text-emerald-400 hover:underline">View All</button>
+            </div>
+            <div id="dashboard-recent-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          </div>
+        </section>
+
+        <!-- CLIENTS VIEW -->
+        <section id="view-clients" class="hidden space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2" style="color: var(--text-muted);"></i>
+              <input id="client-search-input" type="text" placeholder="Search name, phone, location, BHK..."
+                class="w-full pl-10 pr-4 py-2.5 rounded-xl glass-input text-sm" />
+            </div>
+            <button onclick="exportClientsToExcel()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold flex items-center justify-center gap-2 shrink-0 shadow-md transition-all">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+              Export Excel
+            </button>
+          </div>
+          <div id="filter-chips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+          <div id="clients-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4"></div>
+        </section>
+
+        <!-- VISITS / FOLLOW-UPS VIEW -->
+        <section id="view-visits" class="hidden space-y-4">
+          <div class="app-card rounded-3xl p-4 sm:p-5 space-y-3">
+            <h3 class="text-sm font-extrabold" data-i18n="upcoming_visits">Scheduled Follow-ups & Site Visits</h3>
+            <div id="visits-list" class="space-y-3"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ================= FLOATING iOS GLASS MOBILE NAVIGATION BAR ================= -->
+  <nav id="mobile-nav-bar" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] ios-nav-pill rounded-full px-3 py-2 flex items-center gap-2 w-[92%] max-w-[360px] justify-between">
+    <button onclick="switchTab('dashboard')" data-tab="dashboard" class="ios-nav-btn active w-12 h-11 rounded-full flex items-center justify-center transition-all" aria-label="Dashboard">
+      <i data-lucide="home" class="w-5 h-5"></i>
+    </button>
+    <button onclick="switchTab('clients')" data-tab="clients" class="ios-nav-btn w-12 h-11 rounded-full flex items-center justify-center transition-all" style="color: var(--text-muted);" aria-label="Clients">
+      <i data-lucide="users" class="w-5 h-5"></i>
+    </button>
+    <button onclick="openAddClientModal()" class="w-12 h-11 rounded-full bg-gradient-to-br from-indigo-500 to-emerald-500 text-white shadow-lg flex items-center justify-center transition-transform active:scale-95" aria-label="Add Client">
+      <i data-lucide="plus" class="w-5 h-5"></i>
+    </button>
+    <button onclick="switchTab('visits')" data-tab="visits" class="ios-nav-btn w-12 h-11 rounded-full flex items-center justify-center transition-all" style="color: var(--text-muted);" aria-label="Follow-ups">
+      <i data-lucide="calendar-clock" class="w-5 h-5"></i>
+    </button>
+    <button onclick="openSettingsModal()" class="ios-nav-btn w-12 h-11 rounded-full flex items-center justify-center transition-all" style="color: var(--text-muted);" aria-label="Settings">
+      <i data-lucide="settings" class="w-5 h-5"></i>
+    </button>
+  </nav>
+
+  <!-- ================= ADD CLIENT MODAL ================= -->
+  <div id="add-client-modal" onclick="closeAddClientModal()" class="hidden fixed inset-0 z-[100] bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div onclick="event.stopPropagation()" class="app-card animate-fade-scale w-full max-w-lg rounded-3xl overflow-hidden my-auto">
+      <div class="flex items-center justify-between px-5 py-4 border-b" style="border-color: var(--border-subtle);">
+        <h3 id="client-modal-title" class="text-base font-extrabold">Add New Client</h3>
+        <button type="button" onclick="closeAddClientModal()" class="p-1.5 rounded-xl hover:bg-white/10">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="add-client-form" onsubmit="submitNewClient(event)" class="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
+        <input type="hidden" id="editing-client-id" name="editingClientId" value="" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Client Full Name *</label>
+            <input name="name" required placeholder="e.g., Ram" class="w-full px-3 py-2.5 rounded-xl glass-input text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Phone Number *</label>
+            <input name="phone" required placeholder="+91 98220 12345" class="w-full px-3 py-2.5 rounded-xl glass-input text-sm" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Email (Optional)</label>
+            <input name="email" type="email" placeholder="ram@example.com" class="w-full px-3 py-2.5 rounded-xl glass-input text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Client Type</label>
+            <select name="category" id="client-category-select" onchange="toggleLandlordMediaSection()" class="w-full px-3 py-2.5 rounded-xl glass-input text-sm">
+              <option value="Buyer">Buyer</option>
+              <option value="Tenant">Tenant</option>
+              <option value="Investor">Investor</option>
+              <option value="Landlord">Landlord / Seller</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Property Type</label>
+            <select name="propertyType" class="w-full px-3 py-2.5 rounded-xl glass-input text-sm">
+              <option>Flat / Apartment</option>
+              <option>Villa / Bungalow</option>
+              <option>Plot / Land</option>
+              <option>Commercial</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">BHK / Area</label>
+            <input name="config" placeholder="e.g., 2 BHK" class="w-full px-3 py-2.5 rounded-xl glass-input text-sm" />
+          </div>
+          <div class="col-span-2 sm:col-span-1">
+            <label class="block text-xs font-semibold mb-1">Budget (₹)</label>
+            <input name="budget" type="number" min="0" placeholder="7500000" class="w-full px-3 py-2.5 rounded-xl glass-input text-sm" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Preferred Location</label>
+            <div class="relative">
+              <i data-lucide="map-pin" class="w-4 h-4 text-emerald-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input name="location" placeholder="e.g., Baner, Pune" class="w-full pl-9 pr-3 py-2.5 rounded-xl glass-input text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Lead Status</label>
+            <select name="status" class="w-full px-3 py-2.5 rounded-xl glass-input text-sm">
+              <option value="Hot">Hot</option>
+              <option value="Warm">Warm</option>
+              <option value="Site Visit">Site Visit</option>
+              <option value="Cold">Cold</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">Follow-up Date</label>
+            <input id="followup-date-hidden" name="followupDate" type="hidden" />
+            <button type="button" onclick="openCustomCalendar()" id="followup-date-display"
+              class="w-full px-3 py-2.5 rounded-xl glass-input text-sm text-left flex items-center justify-between gap-2">
+              <span id="followup-date-label" style="color: var(--text-muted);">Select date...</span>
+              <i data-lucide="calendar-days" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+            </button>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Assigned Staff</label>
+            <input name="agent" placeholder="e.g., Ram" class="w-full px-3 py-2.5 rounded-xl glass-input text-sm" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1">Notes</label>
+          <textarea name="notes" rows="2" placeholder="Client requirements, site preferences..." class="w-full px-3 py-2 rounded-xl glass-input text-sm"></textarea>
+        </div>
+
+        <!-- Landlord Media Section -->
+        <div id="landlord-media-section" class="hidden p-3 rounded-2xl border border-dashed border-emerald-500/40 bg-emerald-500/5 space-y-2">
+          <p class="text-xs font-bold text-emerald-400">Property Photos / Videos (Excluded from Excel Export)</p>
+          <input type="file" accept="image/*,video/*" multiple onchange="handleNewClientMedia(event)" class="text-xs w-full" />
+          <div id="pending-media-previews" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <button type="submit" id="client-modal-submit-btn" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-emerald-500 hover:opacity-95 text-white text-sm font-bold shadow-lg transition-all">
+          Save Client
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= CUSTOM iOS GLASS CALENDAR MODAL ================= -->
+  <div id="custom-calendar-modal" onclick="closeCustomCalendar()" class="hidden fixed inset-0 z-[120] bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="app-card animate-fade-scale w-full max-w-xs rounded-3xl p-4 space-y-4">
+      <div class="flex items-center justify-between">
+        <button type="button" onclick="shiftCalendarMonth(-1)" class="w-8 h-8 rounded-xl border flex items-center justify-center hover:bg-white/10" style="border-color: var(--border-subtle);">
+          <i data-lucide="chevron-left" class="w-4 h-4"></i>
+        </button>
+        <h4 id="cal-month-year" class="text-sm font-extrabold tracking-tight"></h4>
+        <button type="button" onclick="shiftCalendarMonth(1)" class="w-8 h-8 rounded-xl border flex items-center justify-center hover:bg-white/10" style="border-color: var(--border-subtle);">
+          <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">
+        <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+      </div>
+      <div id="cal-days-grid" class="grid grid-cols-7 gap-1"></div>
+      <div class="flex items-center justify-between pt-2 border-t gap-2" style="border-color: var(--border-subtle);">
+        <button type="button" onclick="clearCalendarDate()" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-400 hover:bg-rose-500/10">Clear</button>
+        <button type="button" onclick="selectTodayCalendarDate()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">Today</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ADD STAFF MODAL ================= -->
+  <div id="add-user-modal" onclick="closeAddUserModal()" class="hidden fixed inset-0 z-[120] bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="app-card animate-fade-scale w-full max-w-sm rounded-3xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b" style="border-color: var(--border-subtle);">
+        <h3 class="text-base font-extrabold">Add Office Staff</h3>
+        <button type="button" onclick="closeAddUserModal()" class="p-1.5 rounded-xl hover:bg-white/10"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="add-user-form" onsubmit="submitNewUser(event)" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Staff Full Name *</label>
+          <input name="name" required placeholder="e.g., Ram" class="w-full px-3 py-2.5 rounded-xl glass-input text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Phone or Email *</label>
+          <input name="contact" required placeholder="e.g., ram@estatesetu.com" class="w-full px-3 py-2.5 rounded-xl glass-input text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Role</label>
+          <select name="role" class="w-full px-3 py-2.5 rounded-xl glass-input text-sm">
+            <option value="Staff">Staff (Cannot Delete Clients)</option>
+            <option value="Agent">Agent (Field Visits)</option>
+          </select>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-emerald-500 hover:opacity-95 text-white text-sm font-bold shadow-lg transition-all">
+          Add Staff Account
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= SETTINGS MODAL ================= -->
+  <div id="settings-modal" onclick="closeSettingsModal()" class="hidden fixed inset-0 z-[115] bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="app-card animate-fade-scale w-full max-w-sm rounded-3xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b" style="border-color: var(--border-subtle);">
+        <div class="flex items-center gap-2">
+          <i data-lucide="settings" class="w-4 h-4 text-emerald-400"></i>
+          <h3 class="text-base font-extrabold" data-i18n="nav_settings">Settings</h3>
+        </div>
+        <button type="button" onclick="closeSettingsModal()" class="p-1.5 rounded-xl hover:bg-white/10"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-5 space-y-5">
+        <!-- Theme Selector -->
+        <div class="space-y-2">
+          <p class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);">Appearance Theme</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="applySystemTheme(); showToast('Auto System Theme enabled', 'info')" class="px-3 py-2 rounded-xl border text-xs font-bold hover:bg-white/10 transition-all" style="border-color: var(--border-subtle);">System Auto</button>
+            <button type="button" onclick="applyTheme('dark'); showToast('Dark Theme applied', 'info')" class="px-3 py-2 rounded-xl border text-xs font-bold hover:bg-white/10 transition-all" style="border-color: var(--border-subtle);">Dark Glass</button>
+            <button type="button" onclick="applyTheme('amoled'); showToast('AMOLED Theme applied', 'info')" class="px-3 py-2 rounded-xl border text-xs font-bold hover:bg-white/10 transition-all" style="border-color: var(--border-subtle);">AMOLED Black</button>
+            <button type="button" onclick="applyTheme('light'); showToast('Light Theme applied', 'info')" class="px-3 py-2 rounded-xl border text-xs font-bold hover:bg-white/10 transition-all" style="border-color: var(--border-subtle);">Light Glass</button>
+          </div>
+        </div>
+
+        <!-- Language Selector -->
+        <div class="space-y-2">
+          <p class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);">App Language</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="setLanguage('en'); showToast('Language: English', 'info')" class="px-3 py-2 rounded-xl border text-xs font-bold hover:bg-white/10 transition-all" style="border-color: var(--border-subtle);">English</button>
+            <button type="button" onclick="setLanguage('hi'); showToast('भाषा: हिंदी', 'info')" class="px-3 py-2 rounded-xl border text-xs font-bold hover:bg-white/10 transition-all" style="border-color: var(--border-subtle);">हिंदी (Hindi)</button>
+            <button type="button" onclick="setLanguage('mr'); showToast('भाषा: मराठी', 'info')" class="px-3 py-2 rounded-xl border text-xs font-bold hover:bg-white/10 transition-all" style="border-color: var(--border-subtle);">मराठी (Marathi)</button>
+            <button type="button" onclick="setLanguage('gu'); showToast('ભાષા: ગુજરાતી', 'info')" class="px-3 py-2 rounded-xl border text-xs font-bold hover:bg-white/10 transition-all" style="border-color: var(--border-subtle);">ગુજરાતી (Gujarati)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= PROFILE & STAFF MODAL ================= -->
+  <div id="profile-modal" onclick="closeProfileModal()" class="hidden fixed inset-0 z-[105] bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div onclick="event.stopPropagation()" class="app-card animate-fade-scale w-full max-w-md rounded-3xl overflow-hidden my-auto">
+      <div class="flex items-center justify-between px-5 py-4 border-b" style="border-color: var(--border-subtle);">
+        <h3 class="text-base font-extrabold">Profile & Staff Accounts</h3>
+        <button onclick="closeProfileModal()" class="p-1.5 rounded-xl hover:bg-white/10"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
+        <div class="flex items-center gap-3">
+          <div id="modal-avatar" class="w-14 h-14 rounded-full bg-gradient-to-br from-indigo-500 to-emerald-500 text-white font-extrabold flex items-center justify-center overflow-hidden shrink-0 ring-2 ring-emerald-400/40">RM</div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2">
+              <p id="profile-user-name" class="text-sm font-extrabold truncate">Ram</p>
+              <span id="profile-role-pill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400">Owner</span>
+            </div>
+            <p id="profile-user-email" class="text-xs truncate" style="color: var(--text-muted);">ram@estatesetu.com</p>
+            <label class="inline-flex items-center gap-1.5 mt-1.5 text-[11px] font-bold text-emerald-400 hover:text-emerald-300 cursor-pointer">
+              <i data-lucide="camera" class="w-3.5 h-3.5"></i> Set Profile Photo
+              <input type="file" accept="image/*" class="hidden" onchange="handleProfilePhotoUpload(event)" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Profile Photo Size / Zoom Adjuster -->
+        <div id="photo-zoom-control" class="hidden p-3 rounded-2xl border space-y-2" style="border-color: var(--border-subtle); background: rgba(15,23,42,0.35);">
+          <div class="flex items-center justify-between text-xs font-semibold">
+            <span>Adjust Photo Size</span>
+            <span id="photo-zoom-label" class="text-emerald-400 font-bold">100%</span>
+          </div>
+          <input type="range" id="photo-zoom-slider" min="100" max="250" value="100" oninput="updateProfilePhotoZoom(this.value)" class="w-full accent-emerald-500 cursor-pointer" />
+          <button type="button" onclick="removeProfilePhoto()" class="text-[11px] font-semibold text-rose-400 hover:underline">Remove Photo</button>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);">Switch Account / Staff</span>
+            <button id="btn-open-add-staff" onclick="openAddUserModal()" class="text-xs font-bold text-emerald-400 hover:underline">+ Add Staff</button>
+          </div>
+          <div id="team-users-list" class="space-y-2 max-h-44 overflow-y-auto"></div>
+        </div>
+
+        <button onclick="openPinResetModal()" id="btn-change-owner-pin" class="w-full py-2 rounded-xl border border-indigo-400/40 text-indigo-300 hover:bg-indigo-500/10 text-xs font-bold flex items-center justify-center gap-2 transition-all">
+          <i data-lucide="key-round" class="w-3.5 h-3.5"></i> Change 4-Digit Owner PIN
+        </button>
+
+        <button onclick="handleSignOut()" class="w-full py-2.5 rounded-xl border border-rose-500/40 text-rose-400 hover:bg-rose-500/10 text-sm font-bold flex items-center justify-center gap-2 transition-all">
+          <i data-lucide="log-out" class="w-4 h-4"></i> Sign Out
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 4-DIGIT OWNER PIN MODAL ================= -->
+  <div id="owner-pin-modal" onclick="closeOwnerPinModal()" class="hidden fixed inset-0 z-[125] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="app-card animate-fade-scale w-full max-w-xs rounded-3xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="shield-check" class="w-5 h-5 text-emerald-400"></i>
+          <h3 class="text-sm font-extrabold">Enter Owner 4-Digit PIN</h3>
+        </div>
+        <button onclick="closeOwnerPinModal()" class="p-1 rounded-xl hover:bg-white/10"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <p class="text-xs" style="color: var(--text-muted);">Switching to the Owner account requires your 4-digit security PIN (default: <b>1234</b>).</p>
+      <form onsubmit="verifyOwnerPin(event)" class="space-y-3">
+        <input id="owner-pin-input" type="password" inputmode="numeric" maxlength="4" pattern="\d{4}" required placeholder="••••"
+          class="w-full text-center tracking-[0.6em] text-xl font-extrabold px-4 py-3 rounded-xl glass-input" />
+        <p id="owner-pin-error" class="hidden text-xs text-rose-400 font-semibold text-center"></p>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-emerald-500 text-white text-sm font-bold shadow-lg">Unlock Owner Account</button>
+      </form>
+      <button type="button" onclick="openPinResetModal()" class="w-full text-center text-xs font-bold text-emerald-400 hover:underline">Forgot 4-digit PIN? Reset with password</button>
+    </div>
+  </div>
+
+  <!-- ================= RESET / CHANGE OWNER PIN MODAL ================= -->
+  <div id="reset-pin-modal" onclick="closePinResetModal()" class="hidden fixed inset-0 z-[130] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="app-card animate-fade-scale w-full max-w-xs rounded-3xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold">Reset Owner 4-Digit PIN</h3>
+        <button onclick="closePinResetModal()" class="p-1 rounded-xl hover:bg-white/10"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form onsubmit="submitResetOwnerPin(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">Owner Account Password *</label>
+          <input id="reset-pin-account-pw" type="password" required placeholder="Enter your account password" class="w-full px-3 py-2.5 rounded-xl glass-input text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">New 4-Digit PIN *</label>
+          <input id="reset-pin-new-pin" type="password" inputmode="numeric" maxlength="4" pattern="\d{4}" required placeholder="e.g., 5678" class="w-full text-center tracking-[0.5em] font-bold px-3 py-2.5 rounded-xl glass-input text-sm" />
+        </div>
+        <p id="reset-pin-error" class="hidden text-xs text-rose-400 font-semibold"></p>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-lg">Save New PIN</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= DELETE CLIENT CONFIRMATION MODAL ================= -->
+  <div id="delete-client-modal" onclick="closeDeleteClientModal()" class="hidden fixed inset-0 z-[130] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="app-card animate-fade-scale w-full max-w-xs rounded-3xl p-5 space-y-4">
+      <div class="flex items-center gap-2.5 text-rose-400">
+        <i data-lucide="trash-2" class="w-5 h-5"></i>
+        <h3 class="text-sm font-extrabold">Delete Client?</h3>
+      </div>
+      <p id="delete-client-msg" class="text-xs" style="color: var(--text-muted);">Are you sure you want to remove this client? This cannot be undone.</p>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="closeDeleteClientModal()" class="py-2 rounded-xl border text-xs font-bold hover:bg-white/10" style="border-color: var(--border-subtle);">Cancel</button>
+        <button type="button" onclick="confirmDeleteClient()" class="py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-md">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= APPLICATION LOGIC ================= -->
+  <script type="module">
+    const I18N = {
+      en: {
+        nav_dashboard: 'Dashboard', nav_clients: 'Clients', nav_add_client: 'Add Client',
+        nav_visits: 'Follow-ups', nav_settings: 'Settings',
+        kpi_total: 'Total Clients', kpi_hot: 'Hot Leads', kpi_visits: 'Follow-ups',
+        kpi_value: 'Pipeline Value', recent_clients: 'Recent Clients', upcoming_visits: 'Scheduled Follow-ups & Site Visits'
+      },
+      hi: {
+        nav_dashboard: 'डैशबोर्ड', nav_clients: 'ग्राहक', nav_add_client: 'ग्राहक जोड़ें',
+        nav_visits: 'फॉलो-अप', nav_settings: 'सेटिंग्स',
+        kpi_total: 'कुल ग्राहक', kpi_hot: 'हॉट लीड्स', kpi_visits: 'फॉलो-अप',
+        kpi_value: 'कुल मूल्य', recent_clients: 'हाल के ग्राहक', upcoming_visits: 'निर्धारित फॉलो-अप'
+      },
+      mr: {
+        nav_dashboard: 'डॅशबोर्ड', nav_clients: 'ग्राहक', nav_add_client: 'ग्राहक जोडा',
+        nav_visits: 'फॉलो-अप', nav_settings: 'सेटिंग्ज',
+        kpi_total: 'एकूण ग्राहक', kpi_hot: 'हॉट लीड्स', kpi_visits: 'फॉलो-अप',
+        kpi_value: 'एकूण किंमत', recent_clients: 'अलीकडील ग्राहक', upcoming_visits: 'नियोजित फॉलो-अप'
+      },
+      gu: {
+        nav_dashboard: 'ડેશબોર્ડ', nav_clients: 'ગ્રાહકો', nav_add_client: 'ગ્રાહક ઉમેરો',
+        nav_visits: 'ફોલો-અપ', nav_settings: 'સેટિંગ્સ',
+        kpi_total: 'કુલ ગ્રાહકો', kpi_hot: 'હોટ લીડ્સ', kpi_visits: 'ફોલો-અપ',
+        kpi_value: 'કુલ મૂલ્ય', recent_clients: 'તાજેતરના ગ્રાહકો', upcoming_visits: 'નિર્ધારિત ફોલો-અપ'
+      }
+    };
+
+    const state = {
+      user: { name: 'Ram', email: 'ram@estatesetu.com', role: 'Owner' },
+      ownerPassword: '',
+      ownerPin: localStorage.getItem('estatesetu_owner_pin') || '1234',
+      profilePhoto: localStorage.getItem('estatesetu_profile_photo') || '',
+      profilePhotoZoom: Number(localStorage.getItem('estatesetu_profile_zoom')) || 100,
+      pendingDeleteClientId: null,
+      activeTab: 'dashboard',
+      activeFilter: 'All',
+      searchQuery: '',
+      pendingMedia: [],
+      teamUsers: [{ id: 'u1', name: 'Ram', contact: 'ram@estatesetu.com', role: 'Owner' }],
+      clients: [
+        {
+          id: 'c1',
+          name: 'Ram',
+          phone: '+91 98220 12345',
+          email: 'ram@example.com',
+          category: 'Buyer',
+          propertyType: 'Flat / Apartment',
+          config: '2 BHK',
+          budget: 7500000,
+          location: 'Baner, Pune',
+          status: 'Hot',
+          followupDate: new Date().toISOString().slice(0, 10),
+          agent: 'Ram',
+          notes: 'Prefers east-facing apartment near highway.',
+          media: [],
+          createdAt: Date.now()
+        }
+      ]
+    };
+
+    // ================= HELPERS =================
+    function getInitials(name = 'RM') {
+      return name.trim().split(/\s+/).slice(0, 2).map(w => w[0]?.toUpperCase() || '').join('') || 'RM';
+    }
+
+    function formatINR(num) {
+      const n = Number(num) || 0;
+      if (n >= 10000000) return `₹${(n / 10000000).toFixed(2)} Cr`;
+      if (n >= 100000) return `₹${(n / 100000).toFixed(1)} L`;
+      return `₹${n.toLocaleString('en-IN')}`;
+    }
+
+    function getStatusClasses(status) {
+      if (status === 'Hot') return 'bg-rose-500/15 text-rose-400 border-rose-500/30';
+      if (status === 'Site Visit') return 'bg-sky-500/15 text-sky-400 border-sky-500/30';
+      if (status === 'Warm') return 'bg-amber-500/15 text-amber-400 border-amber-500/30';
+      return 'bg-slate-500/15 text-slate-400 border-slate-500/30';
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const cls = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : type === 'info'
+          ? 'bg-indigo-600 text-white'
+          : 'bg-emerald-600 text-white';
+      el.className = `${cls} px-4 py-2.5 rounded-2xl text-xs font-bold shadow-xl text-center animate-fade-scale`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    function setAuthFeedback(message, isError = true) {
+      const box = document.getElementById('auth-feedback');
+      box.classList.remove('hidden', 'bg-rose-500/20', 'text-rose-200', 'bg-emerald-500/20', 'text-emerald-200');
+      box.classList.add(isError ? 'bg-rose-500/20' : 'bg-emerald-500/20', isError ? 'text-rose-200' : 'text-emerald-200');
+      box.textContent = message;
+    }
+
+    // ================= THEME & LANGUAGE =================
+    function applyTheme(theme) {
+      const root = document.documentElement;
+      root.classList.remove('dark', 'theme-amoled', 'theme-light');
+      if (theme === 'amoled') {
+        root.classList.add('dark', 'theme-amoled');
+      } else if (theme === 'light') {
+        root.classList.add('theme-light');
+      } else {
+        root.classList.add('dark');
+      }
+      localStorage.setItem('estatesetu_theme', theme);
+    }
+
+    function applySystemTheme() {
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      applyTheme(prefersDark ? 'dark' : 'light');
+      localStorage.setItem('estatesetu_theme', 'system');
+    }
+
+    if (window.matchMedia) {
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+        if ((localStorage.getItem('estatesetu_theme') || 'system') === 'system') {
+          applySystemTheme();
+        }
+      });
+    }
+
+    function setLanguage(lang) {
+      const dict = I18N[lang] || I18N.en;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      localStorage.setItem('estatesetu_lang', lang);
+    }
+
+    window.applyTheme = applyTheme;
+    window.applySystemTheme = applySystemTheme;
+    window.setLanguage = setLanguage;
+
+    function renderAvatars() {
+      const initials = getInitials(state.user.name);
+      ['header-avatar', 'sidebar-avatar', 'modal-avatar'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (state.profilePhoto) {
+          el.innerHTML = `<img src="${state.profilePhoto}" alt="Profile" class="w-full h-full object-cover transition-transform duration-150" style="transform: scale(${state.profilePhotoZoom / 100});" />`;
+          el.classList.add('overflow-hidden');
+        } else {
+          el.textContent = initials;
+        }
+      });
+      const zoomBox = document.getElementById('photo-zoom-control');
+      const zoomLbl = document.getElementById('photo-zoom-label');
+      const zoomSlider = document.getElementById('photo-zoom-slider');
+      if (zoomBox) zoomBox.classList.toggle('hidden', !state.profilePhoto);
+      if (zoomLbl) zoomLbl.textContent = `${state.profilePhotoZoom}%`;
+      if (zoomSlider) zoomSlider.value = state.profilePhotoZoom;
+    }
+
+    window.handleProfilePhotoUpload = function(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        state.profilePhoto = ev.target.result;
+        state.profilePhotoZoom = 100;
+        try {
+          localStorage.setItem('estatesetu_profile_photo', state.profilePhoto);
+          localStorage.setItem('estatesetu_profile_zoom', '100');
+        } catch {}
+        renderAvatars();
+        showToast('Profile photo updated! Adjust size below.');
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.updateProfilePhotoZoom = function(val) {
+      state.profilePhotoZoom = Number(val) || 100;
+      localStorage.setItem('estatesetu_profile_zoom', String(state.profilePhotoZoom));
+      renderAvatars();
+    };
+
+    window.removeProfilePhoto = function() {
+      state.profilePhoto = '';
+      state.profilePhotoZoom = 100;
+      localStorage.removeItem('estatesetu_profile_photo');
+      localStorage.removeItem('estatesetu_profile_zoom');
+      renderAvatars();
+      showToast('Profile photo removed', 'info');
+    };
+
+    function enterApp(userObj) {
+      state.user = userObj;
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      document.getElementById('mobile-nav-bar').classList.remove('hidden');
+      renderAvatars();
+      ['sidebar-user-name', 'profile-user-name'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = userObj.name;
+      });
+      const emailEl = document.getElementById('profile-user-email');
+      if (emailEl) emailEl.textContent = userObj.email;
+      const roleBadge = document.getElementById('header-role-badge');
+      if (roleBadge) roleBadge.textContent = `${userObj.role} Mode`;
+      const rolePill = document.getElementById('profile-role-pill');
+      if (rolePill) rolePill.textContent = userObj.role;
+      const addStaffBtn = document.getElementById('btn-open-add-staff');
+      if (addStaffBtn) addStaffBtn.classList.toggle('hidden', userObj.role !== 'Owner');
+      const changePinBtn = document.getElementById('btn-change-owner-pin');
+      if (changePinBtn) changePinBtn.classList.toggle('hidden', userObj.role !== 'Owner');
+      renderAll();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    window.handleLoginSubmit = function(e) {
+      e.preventDefault();
+      const email = e.target.email.value.trim();
+      state.ownerPassword = e.target.password.value;
+      enterApp({ name: email.split('@')[0] || 'Ram', email, role: 'Owner' });
+      showToast(`Signed in as ${email}`);
+    };
+
+    window.handleRegisterSubmit = function(e) {
+      e.preventDefault();
+      const fullName = e.target.fullName.value.trim();
+      const email = e.target.email.value.trim();
+      const pw = e.target.password.value;
+      const cpw = e.target.confirmPassword.value;
+      if (pw !== cpw) return setAuthFeedback('Passwords do not match.');
+      state.ownerPassword = pw;
+      enterApp({ name: fullName || 'Ram', email, role: 'Owner' });
+      showToast(`Welcome, ${fullName}!`);
+    };
+
+    window.handleGoogleSignIn = function() {
+      enterApp({ name: 'Ram', email: 'ram@estatesetu.com', role: 'Owner' });
+      showToast('Signed in with Google');
+    };
+
+    window.switchAuthTab = function(tab) {
+      const isSignIn = tab === 'signin';
+      document.getElementById('auth-form-login').classList.toggle('hidden', !isSignIn);
+      document.getElementById('auth-form-register').classList.toggle('hidden', isSignIn);
+      const tIn = document.getElementById('tab-signin');
+      const tReg = document.getElementById('tab-register');
+      tIn.className = isSignIn
+        ? 'py-2 rounded-xl text-xs font-bold transition-all bg-gradient-to-r from-indigo-600 to-emerald-500 text-white shadow'
+        : 'py-2 rounded-xl text-xs font-bold transition-all text-slate-300 hover:text-white';
+      tReg.className = !isSignIn
+        ? 'py-2 rounded-xl text-xs font-bold transition-all bg-gradient-to-r from-indigo-600 to-emerald-500 text-white shadow'
+        : 'py-2 rounded-xl text-xs font-bold transition-all text-slate-300 hover:text-white';
+      const box = document.getElementById('auth-feedback');
+      if (box) box.classList.add('hidden');
+    };
+
+    window.togglePasswordVisibility = function(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const isPw = input.type === 'password';
+      input.type = isPw ? 'text' : 'password';
+      btn.innerHTML = `<i data-lucide="${isPw ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>`;
+      if (window.lucide) lucide.createIcons();
+    };
+
+    window.submitNewUser = function(e) {
+      e.preventDefault();
+      if (state.user.role !== 'Owner') {
+        return showToast('Only the Owner can add staff accounts.', 'error');
+      }
+      const form = e.target;
+      const name = form.name.value.trim();
+      const contact = form.contact.value.trim();
+      const role = form.role.value || 'Staff';
+      if (!name || !contact) return;
+      state.teamUsers.push({ id: `u_${Date.now()}`, name, contact, role });
+      form.reset();
+      closeAddUserModal();
+      openProfileModal();
+      showToast(`${name} added as ${role}!`);
+    };
+
+    window.handleForgotPassword = () => setAuthFeedback('Password reset link sent to your email.', false);
+
+    window.handleSignOut = function() {
+      closeProfileModal();
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('mobile-nav-bar').classList.add('hidden');
+      document.getElementById('auth-screen').classList.remove('hidden');
+      showToast('Signed out', 'info');
+    };
+
+    // ================= NAVIGATION & MODALS =================
+    window.switchTab = function(tab) {
+      state.activeTab = tab;
+      ['dashboard', 'clients', 'visits'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.getElementById('page-title').textContent =
+        tab === 'dashboard' ? 'Dashboard' : tab === 'clients' ? 'Clients' : 'Follow-ups';
+
+      document.querySelectorAll('.ios-nav-btn, .desktop-nav-btn').forEach(btn => {
+        const isActive = btn.getAttribute('data-tab') === tab;
+        btn.classList.toggle('active', isActive);
+        if (btn.classList.contains('desktop-nav-btn')) {
+          btn.classList.toggle('bg-emerald-500/15', isActive);
+          btn.classList.toggle('text-emerald-400', isActive);
+        }
+      });
+    };
+
+    window.openAddClientModal = () => {
+      document.getElementById('editing-client-id').value = '';
+      document.getElementById('client-modal-title').textContent = 'Add New Client';
+      document.getElementById('client-modal-submit-btn').textContent = 'Save Client';
+      document.getElementById('add-client-form').reset();
+      state.pendingMedia = [];
+      renderPendingMediaPreviews();
+      clearCalendarDate();
+      document.getElementById('add-client-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    };
+    window.closeAddClientModal = () => document.getElementById('add-client-modal').classList.add('hidden');
+
+    window.openEditClientModal = function(clientId) {
+      const c = state.clients.find(item => item.id === clientId);
+      if (!c) return;
+      const form = document.getElementById('add-client-form');
+      document.getElementById('editing-client-id').value = c.id;
+      document.getElementById('client-modal-title').textContent = 'Edit Client Details';
+      document.getElementById('client-modal-submit-btn').textContent = 'Update Client';
+      form.name.value = c.name || '';
+      form.phone.value = c.phone || '';
+      form.email.value = c.email || '';
+      form.category.value = c.category || 'Buyer';
+      form.propertyType.value = c.propertyType || 'Flat / Apartment';
+      form.config.value = c.config || '';
+      form.budget.value = c.budget || '';
+      form.location.value = c.location || '';
+      form.status.value = c.status || 'Hot';
+      form.agent.value = c.agent || '';
+      form.notes.value = c.notes || '';
+      state.pendingMedia = Array.isArray(c.media) ? [...c.media] : [];
+      renderPendingMediaPreviews();
+      if (c.followupDate) pickCalendarDate(c.followupDate);
+      else clearCalendarDate();
+      document.getElementById('add-client-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    };
+
+    window.requestDeleteClient = function(clientId) {
+      if (state.user.role !== 'Owner') {
+        return showToast('Only the Owner can delete clients.', 'error');
+      }
+      const c = state.clients.find(item => item.id === clientId);
+      if (!c) return;
+      state.pendingDeleteClientId = clientId;
+      document.getElementById('delete-client-msg').textContent = `Delete "${c.name}" permanently? This cannot be undone.`;
+      document.getElementById('delete-client-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    };
+
+    window.closeDeleteClientModal = function() {
+      state.pendingDeleteClientId = null;
+      document.getElementById('delete-client-modal').classList.add('hidden');
+    };
+
+    window.confirmDeleteClient = function() {
+      if (state.user.role !== 'Owner') return;
+      state.clients = state.clients.filter(c => c.id !== state.pendingDeleteClientId);
+      closeDeleteClientModal();
+      renderAll();
+      showToast('Client deleted.', 'info');
+    };
+
+    window.switchAccount = function(userId) {
+      const target = state.teamUsers.find(u => u.id === userId);
+      if (!target) return;
+      if (target.role === 'Owner' && state.user.role !== 'Owner') {
+        closeProfileModal();
+        document.getElementById('owner-pin-input').value = '';
+        document.getElementById('owner-pin-error').classList.add('hidden');
+        document.getElementById('owner-pin-modal').classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+      enterApp({ name: target.name, email: target.contact, role: target.role });
+      closeProfileModal();
+      showToast(`Switched to ${target.name} (${target.role})`);
+    };
+
+    window.closeOwnerPinModal = () => document.getElementById('owner-pin-modal').classList.add('hidden');
+
+    window.verifyOwnerPin = function(e) {
+      e.preventDefault();
+      const entered = document.getElementById('owner-pin-input').value.trim();
+      if (entered !== state.ownerPin) {
+        const err = document.getElementById('owner-pin-error');
+        err.textContent = 'Incorrect 4-digit PIN. Try again.';
+        err.classList.remove('hidden');
+        return;
+      }
+      const owner = state.teamUsers.find(u => u.role === 'Owner') || state.teamUsers[0];
+      closeOwnerPinModal();
+      enterApp({ name: owner.name, email: owner.contact, role: 'Owner' });
+      showToast('Owner account unlocked!');
+    };
+
+    window.openPinResetModal = function() {
+      closeOwnerPinModal();
+      document.getElementById('reset-pin-account-pw').value = '';
+      document.getElementById('reset-pin-new-pin').value = '';
+      document.getElementById('reset-pin-error').classList.add('hidden');
+      document.getElementById('reset-pin-modal').classList.remove('hidden');
+    };
+
+    window.closePinResetModal = () => document.getElementById('reset-pin-modal').classList.add('hidden');
+
+    window.submitResetOwnerPin = function(e) {
+      e.preventDefault();
+      const pw = document.getElementById('reset-pin-account-pw').value;
+      const newPin = document.getElementById('reset-pin-new-pin').value.trim();
+      const err = document.getElementById('reset-pin-error');
+      if (state.ownerPassword && pw !== state.ownerPassword) {
+        err.textContent = 'Account password does not match.';
+        err.classList.remove('hidden');
+        return;
+      }
+      if (!/^\d{4}$/.test(newPin)) {
+        err.textContent = 'PIN must be exactly 4 digits.';
+        err.classList.remove('hidden');
+        return;
+      }
+      state.ownerPin = newPin;
+      localStorage.setItem('estatesetu_owner_pin', newPin);
+      closePinResetModal();
+      showToast('Owner 4-digit PIN updated!');
+    };
+    window.closeAddClientModal = () => document.getElementById('add-client-modal').classList.add('hidden');
+
+    window.openProfileModal = () => {
+      renderTeamUsers();
+      document.getElementById('profile-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    };
+    window.closeProfileModal = () => document.getElementById('profile-modal').classList.add('hidden');
+
+    window.openAddUserModal = () => {
+      closeProfileModal();
+      document.getElementById('add-user-modal').classList.remove('hidden');
+    };
+    window.closeAddUserModal = () => document.getElementById('add-user-modal').classList.add('hidden');
+
+    window.openSettingsModal = () => {
+      document.getElementById('settings-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    };
+    window.closeSettingsModal = () => document.getElementById('settings-modal').classList.add('hidden');
+
+    // ================= CLIENTS & MEDIA =================
+    window.toggleLandlordMediaSection = function() {
+      const el = document.getElementById('landlord-media-section');
+      if (el) el.classList.remove('hidden');
+    };
+
+    function renderPendingMediaPreviews() {
+      const box = document.getElementById('pending-media-previews');
+      if (!box) return;
+      box.innerHTML = state.pendingMedia.map((m, idx) => {
+        const isVideo = (m.type || '').startsWith('video/');
+        return `
+          <div class="relative rounded-xl overflow-hidden border h-20 bg-slate-900/60" style="border-color: var(--border-subtle);">
+            ${isVideo
+              ? `<video src="${m.dataUrl || ''}" class="w-full h-full object-cover" muted playsinline></video>
+                 <span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/70 text-[9px] font-bold text-white">VIDEO</span>`
+              : `<img src="${m.dataUrl || ''}" alt="${m.name}" class="w-full h-full object-cover" />`}
+            <button type="button" onclick="removePendingMedia(${idx})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center shadow">×</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.removePendingMedia = function(idx) {
+      state.pendingMedia.splice(idx, 1);
+      renderPendingMediaPreviews();
+    };
+
+    window.handleNewClientMedia = function(e) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          state.pendingMedia.push({
+            id: `m_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            name: file.name,
+            type: file.type || 'image/jpeg',
+            dataUrl: ev.target.result
+          });
+          renderPendingMediaPreviews();
+        };
+        reader.readAsDataURL(file);
+      });
+      e.target.value = '';
+    };
+
+    window.openClientDetailModal = function(clientId) {
+      const c = state.clients.find(item => item.id === clientId);
+      if (!c) return;
+      document.getElementById('detail-client-name').textContent = c.name || 'Client Details';
+      document.getElementById('detail-client-subtitle').textContent = `${c.category || ''} • ${c.phone || ''}`;
+      const mediaList = Array.isArray(c.media) ? c.media : [];
+      const mediaHtml = mediaList.length
+        ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${mediaList.map(m => {
+              const isVideo = (m.type || '').startsWith('video/');
+              return isVideo
+                ? `<div class="rounded-2xl overflow-hidden border bg-black/50" style="border-color: var(--border-subtle);">
+                     <video src="${m.dataUrl || ''}" controls playsinline class="w-full max-h-56 object-contain"></video>
+                     <p class="px-2.5 py-1.5 text-[11px] truncate" style="color: var(--text-muted);">${m.name || 'Property Video'}</p>
+                   </div>`
+                : `<div class="rounded-2xl overflow-hidden border bg-black/20" style="border-color: var(--border-subtle);">
+                     <a href="${m.dataUrl || '#'}" target="_blank" rel="noopener">
+                       <img src="${m.dataUrl || ''}" alt="${m.name || 'Property Photo'}" class="w-full h-44 object-cover" />
+                     </a>
+                     <p class="px-2.5 py-1.5 text-[11px] truncate" style="color: var(--text-muted);">${m.name || 'Property Photo'}</p>
+                   </div>`;
+            }).join('')}
+          </div>`
+        : `<p class="text-xs p-4 rounded-2xl border border-dashed text-center" style="border-color: var(--border-subtle); color: var(--text-muted);">No property photos or videos added yet. Tap Edit to upload media.</p>`;
+
+      document.getElementById('detail-client-body').innerHTML = `
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
+          <div class="p-3 rounded-2xl bg-white/5 border" style="border-color: var(--border-subtle);">
+            <p class="text-[10px] font-bold uppercase" style="color: var(--text-muted);">Budget</p>
+            <p class="font-extrabold text-emerald-400 mt-0.5">${formatINR(c.budget)}</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-white/5 border" style="border-color: var(--border-subtle);">
+            <p class="text-[10px] font-bold uppercase" style="color: var(--text-muted);">Property</p>
+            <p class="font-bold mt-0.5">${c.config ? c.config + ' • ' : ''}${c.propertyType || '-'}</p>
+          </div>
+        </div>
+        ${c.location ? `<p class="text-xs flex items-center gap-1.5"><i data-lucide="map-pin" class="w-4 h-4 text-emerald-400 shrink-0"></i><span>${c.location}</span></p>` : ''}
+        ${c.notes ? `<div class="p-3 rounded-2xl bg-white/5 border text-xs" style="border-color: var(--border-subtle);">${c.notes}</div>` : ''}
+        <div class="space-y-2">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+            <i data-lucide="images" class="w-4 h-4"></i> Property Photos & Videos (${mediaList.length})
+          </h4>
+          ${mediaHtml}
+        </div>
+      `;
+      document.getElementById('client-detail-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    };
+
+    window.closeClientDetailModal = () => document.getElementById('client-detail-modal').classList.add('hidden');
+
+    window.submitNewClient = function(e) {
+      e.preventDefault();
+      const form = e.target;
+      const editingId = document.getElementById('editing-client-id').value;
+      const clientData = {
+        name: form.name.value.trim(),
+        phone: form.phone.value.trim(),
+        email: form.email.value.trim(),
+        category: form.category.value,
+        propertyType: form.propertyType.value,
+        config: form.config.value.trim(),
+        budget: Number(form.budget.value) || 0,
+        location: form.location.value.trim(),
+        status: form.status.value,
+        followupDate: form.followupDate.value,
+        agent: form.agent.value.trim() || 'Ram',
+        notes: form.notes.value.trim(),
+        media: [...state.pendingMedia]
+      };
+      if (editingId) {
+        const idx = state.clients.findIndex(c => c.id === editingId);
+        if (idx !== -1) {
+          state.clients[idx] = { ...state.clients[idx], ...clientData };
+          showToast(`${clientData.name} updated!`);
+        }
+      } else {
+        state.clients.unshift({
+          id: `c_${Date.now()}`,
+          ...clientData,
+          createdAt: Date.now()
+        });
+        showToast(`${clientData.name} added!`);
+      }
+      form.reset();
+      document.getElementById('editing-client-id').value = '';
+      state.pendingMedia = [];
+      renderPendingMediaPreviews();
+      clearCalendarDate();
+      closeAddClientModal();
+      renderAll();
+    };
+    function renderTeamUsers() {
+      const box = document.getElementById('team-users-list');
+      if (!box) return;
+      box.innerHTML = state.teamUsers.map(u => {
+        const isCurrent = u.role === state.user.role && u.name === state.user.name;
+        return `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border" style="border-color: var(--border-subtle);">
+          <div class="min-w-0">
+            <p class="text-xs font-bold truncate">${u.name}</p>
+            <p class="text-[10px] truncate" style="color: var(--text-muted);">${u.contact}</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">${u.role}</span>
+            ${isCurrent
+              ? `<span class="text-[10px] font-semibold text-slate-400">Active</span>`
+              : `<button onclick="switchAccount('${u.id}')" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-emerald-500/20 text-[10px] font-bold text-emerald-300 transition-all">Switch</button>`}
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function clientCardHTML(c) {
+      const isOwner = state.user.role === 'Owner';
+      const mediaCount = Array.isArray(c.media) ? c.media.length : 0;
+      return `
+        <div onclick="openClientDetailModal('${c.id}')" class="app-card rounded-2xl p-4 space-y-2.5 cursor-pointer hover:border-emerald-500/40 transition-all">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <h4 class="text-sm font-extrabold truncate">${c.name}</h4>
+              <p class="text-xs" style="color: var(--text-muted);">${c.phone}</p>
+            </div>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border shrink-0 ${getStatusClasses(c.status)}">${c.status}</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold">
+            <span class="px-2 py-0.5 rounded-lg bg-white/10">${c.category}</span>
+            ${c.config ? `<span class="px-2 py-0.5 rounded-lg bg-white/10">${c.config}</span>` : ''}
+            <span class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-400">${formatINR(c.budget)}</span>
+            ${mediaCount ? `<span class="px-2 py-0.5 rounded-lg bg-indigo-500/20 text-indigo-300 flex items-center gap-1"><i data-lucide="images" class="w-3 h-3"></i>${mediaCount}</span>` : ''}
+          </div>
+          ${c.location ? `<p class="text-xs flex items-center gap-1.5" style="color: var(--text-muted);"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i><span>${c.location}</span></p>` : ''}
+          ${c.followupDate ? `<p class="text-[11px] font-semibold text-sky-400">Follow-up: ${formatDateDisplay(c.followupDate)}</p>` : ''}
+          <div class="flex items-center justify-end gap-2 pt-2 border-t" style="border-color: var(--border-subtle);" onclick="event.stopPropagation()">
+            <button onclick="openEditClientModal('${c.id}')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-indigo-500/20 text-xs font-bold flex items-center gap-1 transition-all">
+              <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit
+            </button>
+            ${isOwner ? `
+            <button onclick="requestDeleteClient('${c.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 text-xs font-bold flex items-center gap-1 transition-all">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Delete
+            </button>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    document.getElementById('client-search-input').addEventListener('input', e => {
+      state.searchQuery = e.target.value;
+      renderAll();
+    });
+
+    function formatDateDisplay(iso) {
+      if (!iso) return '';
+      const [y, m, d] = iso.split('-').map(Number);
+      if (!y || !m || !d) return iso;
+      return new Date(y, m - 1, d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function renderAll() {
+      const total = state.clients.length;
+      const hot = state.clients.filter(c => c.status === 'Hot').length;
+      const visits = state.clients.filter(c => c.followupDate);
+      const value = state.clients.reduce((sum, c) => sum + (Number(c.budget) || 0), 0);
+
+      document.getElementById('kpi-total').textContent = total;
+      document.getElementById('kpi-hot').textContent = hot;
+      document.getElementById('kpi-visits').textContent = visits.length;
+      document.getElementById('kpi-value').textContent = formatINR(value);
+
+      const recentEl = document.getElementById('dashboard-recent-list');
+      if (recentEl) {
+        recentEl.innerHTML = state.clients.slice(0, 4).map(clientCardHTML).join('') ||
+          `<p class="text-xs" style="color: var(--text-muted);">No clients yet.</p>`;
+      }
+
+      const filters = ['All', 'Hot', 'Warm', 'Site Visit', 'Cold', 'Buyer', 'Landlord'];
+      const chipsEl = document.getElementById('filter-chips');
+      if (chipsEl) {
+        chipsEl.innerHTML = filters.map(f => {
+          const active = state.activeFilter === f;
+          return `<button type="button" onclick="state.activeFilter='${f}';renderAll();" class="px-3 py-1.5 rounded-full text-xs font-bold shrink-0 border transition-all ${active ? 'bg-emerald-600 text-white border-emerald-500' : 'bg-white/5 hover:bg-white/10'}" style="border-color: ${active ? '' : 'var(--border-subtle)'};">${f}</button>`;
+        }).join('');
+      }
+
+      const q = (state.searchQuery || '').toLowerCase();
+      const filtered = state.clients.filter(c => {
+        const matchFilter = state.activeFilter === 'All' || c.status === state.activeFilter || c.category === state.activeFilter;
+        const matchQuery = !q || [c.name, c.phone, c.location, c.config, c.propertyType, c.agent].some(v => (v || '').toLowerCase().includes(q));
+        return matchFilter && matchQuery;
+      });
+
+      const gridEl = document.getElementById('clients-grid');
+      if (gridEl) {
+        gridEl.innerHTML = filtered.map(clientCardHTML).join('') ||
+          `<p class="text-xs col-span-full" style="color: var(--text-muted);">No matching clients found.</p>`;
+      }
+
+      const visitsEl = document.getElementById('visits-list');
+      if (visitsEl) {
+        visitsEl.innerHTML = visits.map(clientCardHTML).join('') ||
+          `<p class="text-xs" style="color: var(--text-muted);">No follow-ups scheduled.</p>`;
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // ================= CUSTOM GLASS CALENDAR =================
+    let calViewYear = new Date().getFullYear();
+    let calViewMonth = new Date().getMonth();
+
+    window.openCustomCalendar = function() {
+      const current = document.getElementById('followup-date-hidden').value;
+      if (current) {
+        const [y, m] = current.split('-').map(Number);
+        calViewYear = y;
+        calViewMonth = m - 1;
+      } else {
+        const now = new Date();
+        calViewYear = now.getFullYear();
+        calViewMonth = now.getMonth();
+      }
+      renderCustomCalendar();
+      document.getElementById('custom-calendar-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    };
+
+    window.closeCustomCalendar = () => document.getElementById('custom-calendar-modal').classList.add('hidden');
+
+    window.shiftCalendarMonth = function(delta) {
+      calViewMonth += delta;
+      if (calViewMonth < 0) { calViewMonth = 11; calViewYear--; }
+      if (calViewMonth > 11) { calViewMonth = 0; calViewYear++; }
+      renderCustomCalendar();
+    };
+
+    window.pickCalendarDate = function(iso) {
+      document.getElementById('followup-date-hidden').value = iso;
+      const lbl = document.getElementById('followup-date-label');
+      lbl.textContent = formatDateDisplay(iso);
+      lbl.style.color = 'var(--text-primary)';
+      closeCustomCalendar();
+    };
+
+    window.clearCalendarDate = function() {
+      const hidden = document.getElementById('followup-date-hidden');
+      const lbl = document.getElementById('followup-date-label');
+      if (hidden) hidden.value = '';
+      if (lbl) {
+        lbl.textContent = 'Select date...';
+        lbl.style.color = 'var(--text-muted)';
+      }
+      closeCustomCalendar();
+    };
+
+    window.selectTodayCalendarDate = function() {
+      const now = new Date();
+      const iso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      pickCalendarDate(iso);
+    };
+
+    function renderCustomCalendar() {
+      const title = document.getElementById('cal-month-year');
+      const grid = document.getElementById('cal-days-grid');
+      if (!title || !grid) return;
+
+      const monthDate = new Date(calViewYear, calViewMonth, 1);
+      title.textContent = monthDate.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+      const firstDay = monthDate.getDay();
+      const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+      const selectedIso = document.getElementById('followup-date-hidden').value;
+      const now = new Date();
+      const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
+      let html = '';
+      for (let i = 0; i < firstDay; i++) html += `<div class="h-9"></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${calViewYear}-${String(calViewMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const cls = iso === selectedIso
+          ? 'bg-emerald-600 text-white font-extrabold shadow-md'
+          : iso === todayIso
+            ? 'border border-emerald-500 text-emerald-400 font-bold hover:bg-emerald-500/10'
+            : 'hover:bg-white/10 font-medium';
+        html += `<button type="button" onclick="pickCalendarDate('${iso}')" class="h-9 w-full rounded-xl text-xs transition-all flex items-center justify-center ${cls}">${d}</button>`;
+      }
+      grid.innerHTML = html;
+    }
+
+    // ================= EXCEL EXPORT (NO PHOTOS / VIDEOS) =================
+    window.exportClientsToExcel = function() {
+      if (!state.clients.length) return showToast('No client data to export.', 'info');
+      const rows = state.clients.map((c, idx) => ({
+        'Sr No': idx + 1,
+        'Client Name': c.name || '',
+        'Phone': c.phone || '',
+        'Email': c.email || '',
+        'Client Type': c.category || '',
+        'Property Type': c.propertyType || '',
+        'BHK / Area': c.config || '',
+        'Budget (INR)': Number(c.budget) || 0,
+        'Preferred Location': c.location || '',
+        'Lead Status': c.status || '',
+        'Follow-up Date': c.followupDate || '',
+        'Assigned Staff': c.agent || '',
+        'Notes': c.notes || '',
+        'Created At': c.createdAt ? new Date(c.createdAt).toLocaleString('en-IN') : ''
+      }));
+
+      if (typeof XLSX !== 'undefined') {
+        const ws = XLSX.utils.json_to_sheet(rows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Clients');
+        XLSX.writeFile(wb, `EstateSetu_Clients_${new Date().toISOString().slice(0, 10)}.xlsx`);
+        showToast(`Exported ${rows.length} clients to Excel!`);
+      } else {
+        const headers = Object.keys(rows[0]);
+        const csv = [
+          headers.join(','),
+          ...rows.map(r => headers.map(h => `"${String(r[h]).replace(/"/g, '""')}"`).join(','))
+        ].join('\n');
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+        link.download = `EstateSetu_Clients_${new Date().toISOString().slice(0, 10)}.csv`;
+        link.click();
+        showToast(`Exported ${rows.length} clients as CSV!`);
+      }
+    };
+
+    // ================= INIT =================
+    const savedTheme = localStorage.getItem('estatesetu_theme') || 'system';
+    if (savedTheme === 'system') applySystemTheme();
+    else applyTheme(savedTheme);
+    setLanguage(localStorage.getItem('estatesetu_lang') || 'en');
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>
